@@ -1,0 +1,60 @@
+name: 年代自动更新
+
+on:
+  schedule:
+    # 每年 1 月 1 日 UTC 01:00（北京时间 09:00）运行
+    - cron: "0 1 1 1 *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update-year:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 把当前年份插入豆瓣分类配置
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          from datetime import datetime, timezone, timedelta
+
+          p = "douban_config.json"
+          d = json.load(open(p, encoding="utf-8"))
+          year = str(datetime.now(timezone(timedelta(hours=8))).year)
+
+          changed = False
+          for sec in ("movie", "tv"):
+              for f in d.get(sec, []):
+                  if f.get("key") != "年代":
+                      continue
+                  vals = [x["v"] for x in f["value"]]
+                  if year in vals:
+                      continue
+                  entry = {"n": year, "v": year}
+                  # 插在"全部年代"/"全部"之后
+                  pos = 1 if f["value"] and f["value"][0]["v"] == "" else 0
+                  f["value"].insert(pos, entry)
+                  changed = True
+                  print(f"{sec}: 插入 {year}")
+
+          if changed:
+              json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          else:
+              print(f"{year} 已存在，无需更新")
+          PYEOF
+
+      - name: 提交改动
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "year-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add douban_config.json
+            git commit -m "自动添加 $(TZ=Asia/Shanghai date +%Y) 年份"
+            git push
+          else
+            echo "无改动"
+          fi
