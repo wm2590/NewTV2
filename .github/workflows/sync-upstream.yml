@@ -1,9 +1,9 @@
-name: 同步上游spider
+name: 同步配置
 
 on:
   schedule:
-    # 每天北京时间 05:00（UTC 21:00）运行
-    - cron: "0 21 * * *"
+    # 每小时第 7 分钟运行（北京时间即时生效，改动最多延迟 1 小时）
+    - cron: "7 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -16,12 +16,13 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 拉取上游最新 spider 写入母本
+      - name: 取 kstore 最新版 + 合并上游 spider
         run: |
           python3 - <<'PYEOF'
           import json, urllib.request, sys
 
-          UP = "https://9280.kstore.vip/aiwex.json"
+          KSTORE = "https://10156.kstore.space/kx.json"
+          UP     = "https://9280.kstore.vip/aiwex.json"
           MASTER = "kx.json"
 
           def load(url):
@@ -29,26 +30,35 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as r:
                   return json.load(r)
 
+          def current():
+              try:
+                  return load("https://raw.githubusercontent.com/wm2590/NewTV2/main/kx.json")
+              except Exception:
+                  return None
+
+          # 1) 取用户 kstore 最新版；失败则保留仓库现有版本
+          try:
+              mine = load(KSTORE)
+              assert isinstance(mine, dict) and "sites" in mine
+          except Exception as e:
+              print(f"kstore 拉取失败或内容异常，本次跳过: {e}")
+              sys.exit(0)
+
+          # 2) 合并上游 spider（上游失败则沿用当前 spider）
           try:
               up = load(UP)
+              if up.get("spider"):
+                  mine["spider"] = up["spider"]
           except Exception as e:
-              print(f"上游拉取失败，本次跳过: {e}")
+              print(f"上游拉取失败，沿用现有 spider: {e}")
+
+          # 3) 与仓库当前版本对比，有变化才提交
+          if current() == mine:
+              print("无改动")
               sys.exit(0)
 
-          sp = up.get("spider")
-          if not sp:
-              print("上游无 spider 字段，跳过")
-              sys.exit(0)
-
-          d = load(MASTER)
-          if d.get("spider") == sp:
-              print("spider 已是最新，无改动")
-              sys.exit(0)
-
-          old = d.get("spider")
-          d["spider"] = sp
-          json.dump(d, open(MASTER, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-          print(f"spider 更新:\n  旧: {old}\n  新: {sp}")
+          json.dump(mine, open(MASTER, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          print("已更新 master")
           PYEOF
 
       - name: 提交改动
@@ -57,7 +67,7 @@ jobs:
             git config user.name "sync-bot"
             git config user.email "actions@users.noreply.github.com"
             git add kx.json
-            git commit -m "自动同步上游 spider $(TZ=Asia/Shanghai date +%Y%m%d)"
+            git commit -m "同步配置 $(TZ=Asia/Shanghai date +%Y%m%d-%H%M)"
             git push
           else
             echo "无改动，不提交"
