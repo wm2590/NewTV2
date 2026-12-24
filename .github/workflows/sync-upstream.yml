@@ -4,6 +4,12 @@ on:
   schedule:
     # 每小时第 7 分钟运行（北京时间即时生效，改动最多延迟 1 小时）
     - cron: "7 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-upstream.yml
+      - kx.json
+      - .kstore_pushed.md5
   workflow_dispatch: {}
 
 permissions:
