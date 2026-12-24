@@ -57,7 +57,9 @@ jobs:
               print("无改动")
               sys.exit(0)
 
-          json.dump(mine, open(MASTER, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          txt = json.dumps(mine, ensure_ascii=False, indent=2)
+          open(MASTER, "w", encoding="utf-8").write(txt)
+          open("kx-latest.json", "w", encoding="utf-8").write(txt)
           print("已更新 master")
           PYEOF
 
@@ -66,7 +68,7 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "sync-bot"
             git config user.email "actions@users.noreply.github.com"
-            git add kx.json
+            git add kx.json kx-latest.json
             git commit -m "同步配置 $(TZ=Asia/Shanghai date +%Y%m%d-%H%M)"
             git push
           else
@@ -76,3 +78,4 @@ jobs:
       - name: 刷新 jsDelivr 缓存
         run: |
           curl -s --max-time 30 "https://purge.jsdelivr.net/gh/wm2590/NewTV2@main/kx.json" > /dev/null || true
+          curl -s --max-time 30 "https://purge.jsdelivr.net/gh/wm2590/NewTV2@main/kx-latest.json" > /dev/null || true
