@@ -72,3 +72,7 @@ jobs:
           else
             echo "无改动，不提交"
           fi
+
+      - name: 刷新 jsDelivr 缓存
+        run: |
+          curl -s --max-time 30 "https://purge.jsdelivr.net/gh/wm2590/NewTV2@main/kx.json" > /dev/null || true
