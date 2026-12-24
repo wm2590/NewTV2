@@ -15,6 +15,10 @@ on:
       - .kstore_db_pushed.md5
   workflow_dispatch: {}
 
+concurrency:
+  group: sync-config
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -153,6 +157,7 @@ jobs:
             git config user.email "actions@users.noreply.github.com"
             git add kx.json kx-latest.json douban_config.json .kstore_pushed.md5 .kstore_db_pushed.md5
             git commit -m "同步配置 $(TZ=Asia/Shanghai date +%Y%m%d-%H%M)"
+            git pull --rebase origin main
             git push
           else
             echo "无改动，不提交"
