@@ -48,7 +48,7 @@
       "searchable": 0,
       "quickSearch": 0,
       "filterable": 0,
-      "ext": "https://10156.kstore.space/db.json"
+      "ext": "./db.json"
     },
     {
       "key": "花卷",
@@ -246,6 +246,57 @@
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0
+    },
+    {
+      "key": "4KAV",
+      "name": "🔥艾微┃4K",
+      "logo": "https://4k-av.com/apple-touch-icon.png",
+      "type": 3,
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "playerType": "2",
+      "api": "csp_XBPQ",
+      "jar": "./XYQ.jar",
+      "ext": {
+        "作者": "金哲",
+        "站名": "4KAV",
+        "请求头": "Accept-Language$zh-CN,zh;q=0.9&&Accept$text/html,application/xhtml+xml&&User-Agent$Mozilla/5.0 (iPhone; CPU iPhone OS 15_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1",
+        "编码": "UTF-8",
+        "主页url": "https://4k-av.com/",
+        "首页": "120",
+        "起始页": "1",
+        "数组": "tags\">&&</a>",
+        "标题": "alt=\"&&海报",
+        "图片": "src=\"&&\"",
+        "副标题": "标签:&&</label>",
+        "链接": "href=\"&&\"",
+        "影片年代": "年份:&&</a>",
+        "影片地区": "片长:&&</label>",
+        "影片类型": "标签:&&</div>",
+        "状态": "videodetail\">&&</label>",
+        "简介": "cnline\">&&</p >",
+        "线路数组": "videoinfo\">&&</div>",
+        "线路标题": "艾薇",
+        "播放二次截取": "infomain\">&&reidnull[替换:href>>rtlist\"><img<span>第1集</span>src#poster.jpg>>\"</li></ul>]",
+        "播放数组": "rtlist\">&&</ul>",
+        "倒序": "0",
+        "播放列表": "<img&&</li>[替换:screenshot.jpg>>空]",
+        "播放标题": "<span*>&&</span>",
+        "播放链接": "src=\"&&\"",
+        "跳转播放链接": "<source src=\"&&\"",
+        "搜索请求头": "Accept-Language$zh-CN,zh;q=0.9&&Accept$text/html,application/xhtml+xml&&User-Agent$Mozilla/5.0 (iPhone; CPU iPhone OS 15_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1",
+        "搜索url": "https://4k-av.com/s?u={wd}",
+        "搜索模式": "1",
+        "搜索数组": "tags\">&&</a>",
+        "搜索标题": "alt=\"&&海报",
+        "搜索图片": "src=\"&&\"",
+        "搜索副标题": "标签:&&</label>",
+        "搜索链接": "href=\"&&\"",
+        "分类url": "https://www.4k-av.com/{cateId}/page-{catePg}.html",
+        "分类": "恐怖&电影&剧集&国剧&韩剧&动作&剧情&冒险&喜剧&战争&犯罪&科幻&动画&纪录片",
+        "分类值": "tag/恐怖&movie&tv&tag/国产剧&tag/韩剧&tag/动作&tag/剧情&tag/冒险&tag/喜剧&tag/战争&tag/犯罪&tag/科幻&tag/动画&tag/纪录片"
+      }
     },
     {
       "key": "LiveAiHuYa",
@@ -755,10 +806,42 @@
       "ua": "bingcha/1.1 (mianfeifenxiang) "
     },
     {
+      "name": "📡4K直播",
+      "type": 0,
+      "url": "https://10156.kstore.space/zb/%E5%9B%BD%E5%86%854K%E6%BB%A1%E8%A1%80HDR5.1%E6%9E%81%E9%99%90%E6%9D%BE%E8%A7%86HAMI%E7%9B%B4%E6%92%AD%E6%BA%90.txt"
+    },
+    {
+      "name": "📡咪咕直播",
+      "type": 0,
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",
+      "ua": "okHttp/Mod-1.1.0"
+    },
+    {
       "name": "📡虎牙",
       "type": 0,
       "url": "https://sub.ottiptv.cc/huyayqk.m3u",
       "ua": ""
+    },
+    {
+      "name": "📡斗鱼",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "ua": ""
+    },
+    {
+      "name": "📡YY",
+      "type": 0,
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "ua": ""
+    },
+    {
+      "name": "BY直播",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://tvbox.603579.xyz:2086/files/cc.txt",
+      "ua": "okhttp",
+      "epg": "http://127.0.0.1:10079/p/0/proxy/https://epg.myxcwh.com/?ch={name}&date={date}",
+      "logo": "http://127.0.0.1:10079/p/0/proxy/https://gcore.jsdelivr.net/gh/taksssss/tv/icon/.png/{name}.png"
     },
     {
       "name": "飞龙TV",
@@ -793,6 +876,15 @@
       }
     },
     {
+      "name": "青羊区IPTV4k",
+      "type": 0,
+      "playerType": 2,
+      "url": "https://proxy.yeyuqiufeng.cn/https://9507.kstore.space/channels_171.121.157.8888_.m3u.m3u8",
+      "ua": "okhttp",
+      "epg": "http://127.0.0.1:10079/p/0/proxy/https://epg.myxcwh.com/?ch={name}&date={date}",
+      "logo": "http://127.0.0.1:10079/p/0/proxy/https://epg.112114.xyz/logo/{name}.png"
+    },
+    {
       "name": "Jack港澳台",
       "type": 0,
       "url": "https://smart.946985.filegear-sg.me/sub.php?user=tgjinzhe333",
@@ -802,9 +894,30 @@
       "logo": "http://127.0.0.1:10079/p/0/proxy/https://itv-tb.myukj.cn/logo/{name}.png"
     },
     {
-      "name": "vbskycn iptv4",
+      "name": "浙江IPTV灰度测试",
       "type": 0,
-      "url": "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
+      "url": "https://10156.kstore.space/zb/myxcwh_itv.m3u",
+      "ua": "85a0ba16e76e62f4",
+      "epg": "http://127.0.0.1:10079/p/0/proxy/https://epg.myxcwh.com/?ch={name}&date={date}",
+      "logo": "http://127.0.0.1:10079/p/0/proxy/https://itv-tb.myukj.cn/logo/{name}.png"
+    },
+    {
+      "name": "kx2025整合直播",
+      "type": 0,
+      "url": "./zb/kx2025.txt",
+      "ua": "haotv",
+      "epg": "http://127.0.0.1:10079/p/0/proxy/https://assets.livednow.com/epg.xml",
+      "logo": "http://127.0.0.1:10079/p/0/proxy/https://assets.livednow.com/epg.xml/logo/{name}.png"
+    },
+    {
+      "name": "APTV",
+      "type": 0,
+      "url": "https://wget.la/https://github.com/Kimentanm/aptv/raw/master/m3u/iptv.m3u",
+      "epg": "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}",
+      "logo": "https://epg.iill.top/logo/{name}.png",
+      "ua": "okhttp/3.15,AptvPlayer/1.4.0",
+      "timeout": 10,
+      "playerType": 2
     }
   ]
 }
