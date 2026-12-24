@@ -34,7 +34,8 @@ jobs:
           KSTORE_TOKEN: ${{ secrets.KSTORE_TOKEN }}
         run: |
           python3 - <<'PYEOF'
-          import json, urllib.request, urllib.parse, hashlib, os, sys, time
+          import json, urllib.request, urllib.parse, hashlib, os, sys, time, re
+          from datetime import datetime, timezone, timedelta
 
           KS_ROOT = "https://10156.kstore.space"
           UP      = "https://9280.kstore.vip/aiwex.json"
@@ -89,6 +90,26 @@ jobs:
                   print(f"kstore 写回 {name} 异常:", e)
                   return False
 
+          def normalize_douban_years(obj):
+              """按北京时间年份自动滚动「年代」筛选项：始终保留最近 8 个年份，其余归入年代段。"""
+              year = datetime.now(timezone(timedelta(hours=8))).year
+              years = [str(y) for y in range(year, year - 8, -1)]
+              for sec in ("movie", "tv"):
+                  groups = obj.get(sec)
+                  if not isinstance(groups, list):
+                      continue
+                  for g in groups:
+                      if not isinstance(g, dict) or g.get("name") != "年代":
+                          continue
+                      vals = g.get("value")
+                      if not isinstance(vals, list):
+                          continue
+                      has_year = any(isinstance(it, dict) and re.fullmatch(r"(?:19|20)\d{2}", str(it.get("v", ""))) for it in vals)
+                      others = [it for it in vals if isinstance(it, dict) and not re.fullmatch(r"(?:19|20)\d{2}", str(it.get("v", "")))]
+                      if not has_year or not others:
+                          continue
+                      g["value"] = [others[0]] + [{"n": y, "v": y} for y in years] + others[1:]
+
           def sync_one(label, repo_path, ks_name, hash_path, merge_upstream=False, mirrors=()):
               repo_obj = read_json(repo_path)
               ks_obj = None
@@ -120,6 +141,9 @@ jobs:
                           base["spider"] = up["spider"]
                   except Exception as e:
                       print("上游拉取失败，沿用现有 spider:", e)
+
+              if label == "豆瓣":
+                  normalize_douban_years(base)
 
               txt = json.dumps(base, ensure_ascii=False, indent=2)
 
