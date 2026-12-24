@@ -9,7 +9,10 @@ on:
     paths:
       - .github/workflows/sync-upstream.yml
       - kx.json
+      - kx-latest.json
+      - douban_config.json
       - .kstore_pushed.md5
+      - .kstore_db_pushed.md5
   workflow_dispatch: {}
 
 permissions:
@@ -22,17 +25,16 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 同步 kstore 与上游 spider
+      - name: 同步 kstore（kx.json / db.json）与上游 spider
         env:
           KSTORE_TOKEN: ${{ secrets.KSTORE_TOKEN }}
         run: |
           python3 - <<'PYEOF'
           import json, urllib.request, urllib.parse, hashlib, os, sys, time
 
-          KSTORE = "https://10156.kstore.space/kx.json"
-          UP     = "https://9280.kstore.vip/aiwex.json"
-          TOKEN  = os.environ.get("KSTORE_TOKEN", "").strip()
-          HASHFILE = ".kstore_pushed.md5"
+          KS_ROOT = "https://10156.kstore.space"
+          UP      = "https://9280.kstore.vip/aiwex.json"
+          TOKEN   = os.environ.get("KSTORE_TOKEN", "").strip()
 
           def load(url):
               req = urllib.request.Request(url, headers={
@@ -47,55 +49,21 @@ jobs:
               raw = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
               return hashlib.md5(raw).hexdigest()
 
-          try:
-              repo = json.load(open("kx.json", encoding="utf-8"))
-          except Exception as e:
-              print("读取仓库 kx.json 失败:", e)
-              sys.exit(1)
+          def read_json(path):
+              try:
+                  return json.load(open(path, encoding="utf-8"))
+              except Exception as e:
+                  print(f"读取 {path} 失败: {e}")
+                  return None
 
-          ks = None
-          try:
-              ks = load(KSTORE + "?t=" + str(int(time.time())))
-              if not isinstance(ks, dict) or "sites" not in ks:
-                  raise ValueError("返回内容异常")
-          except Exception as e:
-              print("kstore 拉取失败，本次跳过写回:", e)
+          def read_hash(path):
+              try:
+                  return open(path, encoding="utf-8").read().strip()
+              except Exception:
+                  return ""
 
-          last = ""
-          if os.path.exists(HASHFILE):
-              last = open(HASHFILE, encoding="utf-8").read().strip()
-
-          if ks is not None and digest(ks) != last:
-              print("检测到 kstore 端有外部修改，以 kstore 内容为基础")
-              base = json.loads(json.dumps(ks, ensure_ascii=False))
-          else:
-              base = json.loads(json.dumps(repo, ensure_ascii=False))
-
-          # 合并上游 spider（上游失败则沿用当前 spider）
-          try:
-              up = load(UP)
-              if up.get("spider"):
-                  base["spider"] = up["spider"]
-          except Exception as e:
-              print("上游拉取失败，沿用现有 spider:", e)
-
-          txt = json.dumps(base, ensure_ascii=False, indent=2)
-
-          if base != repo:
-              open("kx.json", "w", encoding="utf-8").write(txt)
-              open("kx-latest.json", "w", encoding="utf-8").write(txt)
-              print("仓库配置已更新")
-
-          pushed = False
-          same = ks is not None and base == ks
-          if ks is None:
-              print("kstore 内容不可用，本次不写回")
-          elif same:
-              print("kstore 已是最新，无需写回")
-          elif not TOKEN:
-              print("未配置 KSTORE_TOKEN，跳过写回 kstore")
-          else:
-              body = urllib.parse.urlencode({"name": "kx.json", "content": txt}).encode()
+          def push_ks(name, txt):
+              body = urllib.parse.urlencode({"name": name, "content": txt}).encode()
               req = urllib.request.Request(
                   "https://preview.kstore.vip/node/v2/file/text/create/0",
                   data=body,
@@ -111,16 +79,71 @@ jobs:
               try:
                   with urllib.request.urlopen(req, timeout=60) as r:
                       res = json.load(r)
-                  print("kstore 写回结果:", json.dumps(res, ensure_ascii=False)[:300])
-                  pushed = bool(res.get("success"))
+                  print(f"kstore 写回 {name}:", json.dumps(res, ensure_ascii=False)[:300])
+                  return bool(res.get("success"))
               except Exception as e:
-                  print("kstore 写回异常:", e)
+                  print(f"kstore 写回 {name} 异常:", e)
+                  return False
 
-          if pushed or same:
-              target = digest(base)
-              if last != target:
-                  open(HASHFILE, "w", encoding="utf-8").write(target + "\n")
-                  print("已更新 kstore 同步校验值")
+          def sync_one(label, repo_path, ks_name, hash_path, merge_upstream=False, mirrors=()):
+              repo_obj = read_json(repo_path)
+              ks_obj = None
+              try:
+                  ks_obj = load(f"{KS_ROOT}/{ks_name}?t={int(time.time())}")
+                  if not isinstance(ks_obj, dict):
+                      raise ValueError("内容不是对象")
+              except Exception as e:
+                  print(f"{label}: kstore {ks_name} 拉取失败，本次跳过写回: {e}")
+
+              last = read_hash(hash_path)
+
+              if ks_obj is not None and digest(ks_obj) != last:
+                  print(f"{label}: 检测到 kstore 端有外部修改，以 kstore 内容为基础")
+                  base = json.loads(json.dumps(ks_obj, ensure_ascii=False))
+              elif repo_obj is not None:
+                  base = json.loads(json.dumps(repo_obj, ensure_ascii=False))
+              elif ks_obj is not None:
+                  print(f"{label}: 仓库无文件，以 kstore 内容为基础")
+                  base = json.loads(json.dumps(ks_obj, ensure_ascii=False))
+              else:
+                  print(f"{label}: 两边都不可用，跳过")
+                  return
+
+              if merge_upstream:
+                  try:
+                      up = load(UP)
+                      if up.get("spider"):
+                          base["spider"] = up["spider"]
+                  except Exception as e:
+                      print("上游拉取失败，沿用现有 spider:", e)
+
+              txt = json.dumps(base, ensure_ascii=False, indent=2)
+
+              if repo_obj != base:
+                  open(repo_path, "w", encoding="utf-8").write(txt)
+                  print(f"{label}: 仓库 {repo_path} 已更新")
+                  for mp in mirrors:
+                      open(mp, "w", encoding="utf-8").write(txt)
+
+              same = ks_obj is not None and base == ks_obj
+              pushed = False
+              if ks_obj is None:
+                  print(f"{label}: kstore 不可用，本次不写回")
+              elif same:
+                  print(f"{label}: kstore 已是最新，无需写回")
+              elif not TOKEN:
+                  print(f"{label}: 未配置 KSTORE_TOKEN，跳过写回")
+              else:
+                  pushed = push_ks(ks_name, txt)
+
+              if pushed or same:
+                  target = digest(base)
+                  if last != target:
+                      open(hash_path, "w", encoding="utf-8").write(target + "\n")
+                      print(f"{label}: 已更新校验值 {hash_path}")
+
+          sync_one("kx", "kx.json", "kx.json", ".kstore_pushed.md5", merge_upstream=True, mirrors=("kx-latest.json",))
+          sync_one("豆瓣", "douban_config.json", "db.json", ".kstore_db_pushed.md5")
           PYEOF
 
       - name: 提交改动
@@ -128,7 +151,7 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "sync-bot"
             git config user.email "actions@users.noreply.github.com"
-            git add kx.json kx-latest.json .kstore_pushed.md5
+            git add kx.json kx-latest.json douban_config.json .kstore_pushed.md5 .kstore_db_pushed.md5
             git commit -m "同步配置 $(TZ=Asia/Shanghai date +%Y%m%d-%H%M)"
             git push
           else
