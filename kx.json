@@ -28,8 +28,17 @@
       }
     },
     {
+      "key": "csp_Config",
+      "name": "🐼VOX┃配置",
+      "type": 3,
+      "api": "csp_Config",
+      "jar": "./vox.jar",
+      "searchable": 0,
+      "changeable": 0
+    },
+    {
       "key": "Wexconfig",
-      "name": "🎲配置┃中心",
+      "name": "🎲二小┃配置",
       "type": 3,
       "api": "csp_PanConfigGuard",
       "searchable": 0,
@@ -313,6 +322,19 @@
       "api": "csp_LiveAiDouYuGuard",
       "searchable": 1,
       "changeable": 0
+    },
+    {
+      "key": "csp_TgDouban",
+      "name": "☘️T豆┃盘搜",
+      "type": 3,
+      "api": "csp_TgDouban",
+      "jar": "./vox.jar",
+      "searchable": 1,
+      "changeable": 1,
+      "timeout": 60,
+      "ext": {
+        "filters": "/db.json"
+      }
     },
     {
       "key": "mogg",
