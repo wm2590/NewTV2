@@ -233,6 +233,15 @@
       }
     },
     {
+      "key": "WexHanXiaoQuan",
+      "name": "🔥韩剧┃秒播",
+      "type": 3,
+      "api": "csp_WexAiHanXiaoQuanGuard",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 0
+    },
+    {
       "key": "WexAiGuaZi",
       "name": "🔥瓜子┃秒播",
       "type": 3,
@@ -296,9 +305,11 @@
         "影片地区": "片长:&&</label>",
         "影片类型": "标签:&&</div>",
         "状态": "videodetail\">&&</label>",
-        "简介": "cnline\">&&</p >",
+        "简介": "name=\"description\" content=\"&&\"",
         "线路数组": "videoinfo\">&&</div>",
-        "线路标题": "艾薇",
+        "线路标题": "HDR 直连",
+        "导演": "定制",
+        "演员": "HDR 直连",
         "播放二次截取": "infomain\">&&reidnull[替换:href>>rtlist\"><img<span>第1集</span>src#poster.jpg>>\"</li></ul>]",
         "播放数组": "rtlist\">&&</ul>",
         "倒序": "0",
@@ -314,7 +325,7 @@
         "搜索图片": "src=\"&&\"",
         "搜索副标题": "标签:&&</label>",
         "搜索链接": "href=\"&&\"",
-        "分类url": "https://www.4k-av.com/{cateId}/page-{catePg}.html",
+        "分类url": "https://4k-av.com/{cateId}/",
         "分类": "恐怖&电影&剧集&国剧&韩剧&动作&剧情&冒险&喜剧&战争&犯罪&科幻&动画&纪录片",
         "分类值": "tag/恐怖&movie&tv&tag/国产剧&tag/韩剧&tag/动作&tag/剧情&tag/冒险&tag/喜剧&tag/战争&tag/犯罪&tag/科幻&tag/动画&tag/纪录片"
       }
